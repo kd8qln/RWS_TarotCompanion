@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanctum Regium</title>
+<style>
+:root{--bg:#353E43;--side:#433537;--panel:#434135;--panel2:#545c61;--ink:#ece6d3;--dim:#b7bec3;--line:#5d696f;--suit:#e8c547;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;display:grid;grid-template-columns:310px minmax(0,1fr)}
+h1,h2{font-weight:600;letter-spacing:.01em}
+aside{background:var(--side);border-right:1px solid var(--line);height:100vh;overflow:auto;padding:16px 14px}
+aside h1{font-size:21px;margin:0 0 2px}
+.sub{color:var(--dim);font-size:13px;margin:0 0 12px}
+#q{width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+#filterbar p{font-size:14px;color:var(--dim);margin:10px 0 0}
+.grp{margin:12px 0;border-left:3px solid var(--gs)}
+.grp>summary{cursor:pointer;padding:3px 8px;font-size:16px;font-weight:700}
+.grp small{color:var(--dim);font-weight:400}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;padding:6px 8px 2px}
+.chip,.res a{display:block;text-align:center;padding:5px 0;border:1px solid var(--line);border-radius:4px;color:var(--ink);text-decoration:none;font-size:14px}
+.chip:hover,.res a:hover{background:var(--panel2)}
+.chip.active,.res a.active{background:var(--gs);border-color:var(--gs);color:#1d2226;font-weight:700}
+.res{margin-top:10px;display:grid;gap:4px}
+.res a{text-align:left;padding:6px 10px;border-left:3px solid var(--gs);font-size:15px}
+main{height:100vh;overflow:auto;padding:22px 32px 56px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:30px;max-width:1120px}
+.art{position:sticky;top:0;align-self:start}
+.art img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.noimg{aspect-ratio:7/12;border:2px dashed var(--line);border-radius:10px;display:grid;place-content:center;text-align:center;color:var(--dim);padding:16px;font-size:14px}
+.noimg b{font-size:30px;color:var(--suit)}
+.pager{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.pager a{color:var(--dim);text-decoration:none;padding:2px 0}
+.pager a:hover{color:var(--ink)}
+h2{font-size:36px;line-height:1.15;margin:10px 0 2px}
+.meta{color:var(--dim);font-style:italic;margin:0 0 6px}
+.tools{margin:10px 0 4px;display:flex;gap:8px}
+.tools button{font:inherit;font-size:14px;background:none;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:3px 10px;cursor:pointer}
+.tools button:hover{color:var(--ink);border-color:var(--suit)}
+.sec{border:1px solid var(--line);border-left:4px solid var(--suit);border-radius:6px;background:var(--panel);margin:12px 0}
+.sec>summary{cursor:pointer;padding:10px 14px;font-size:18px;font-weight:600}
+.body{padding:0 16px 14px}
+.body p{margin:0 0 10px;max-width:70ch}
+.kw{font-style:italic;font-size:24px;margin:0 0 8px;color:var(--suit)}
+.lbl{color:var(--dim);font-size:14px;margin:8px 0 4px}
+.tag{font:inherit;font-size:14px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 11px;cursor:pointer;margin:0 6px 6px 0}
+.tag:hover{border-color:var(--suit)}
+.actions{display:grid;gap:6px;margin-top:10px}
+.btn{display:block;width:100%;text-align:center;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-decoration:none}
+.btn:hover,.btn.on{border-color:#e8c547}
+.spread{max-width:1000px}
+.spread h2{margin-top:0}
+.draws{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:22px;margin-top:16px}
+.slot{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--suit);border-radius:6px;padding:14px;text-align:center}
+.slot h3{font-size:20px;margin:0 0 12px;font-weight:600}
+.slot h4{font-size:18px;margin:12px 0 2px;font-weight:600}
+.slot h4 a{color:var(--ink);text-decoration:none}
+.slot h4 a:hover{text-decoration:underline}
+.slot img{display:block;margin:0 auto;width:100%;max-width:240px;height:auto;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.slot .noimg{max-width:240px;margin:0 auto}
+.slot .kw{font-size:20px;margin:0 0 8px}
+.slot img.rev{transform:rotate(180deg)}
+.spread.wide{max-width:none}
+.draws.row{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;scrollbar-color:var(--line) transparent;scroll-snap-type:x proximity}
+.draws.row .slot{flex:0 0 220px;scroll-snap-align:start}
+.orient{margin:0 0 6px;color:var(--dim);font-style:italic;font-size:15px}
+@media (max-width:820px){.draws{grid-template-columns:1fr}}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--suit);outline-offset:2px}
+@media (max-width:820px){
+ body{display:block}
+ aside{height:auto;max-height:46vh;border-right:0;border-bottom:1px solid var(--line)}
+ main{height:auto;overflow:visible;padding:18px 16px 48px}
+ .card{grid-template-columns:1fr}
+ .art{position:static;max-width:260px;order:-1}
+ h2{font-size:30px}
+}
+</style>
+</head>
+<body>
+<aside>
+ <h1>Sanctum Regium</h1>
+ <p class="sub">Rider–Waite–Smith card notes. Arrow keys move between cards.</p>
+ <input id="q" type="search" placeholder="Search names and notes" aria-label="Search cards and notes" autocomplete="off">
+ <div class="actions" id="actions"><button class="btn" id="random">Draw Random Card</button></div>
+ <div id="filterbar"></div>
+ <nav id="nav" aria-label="Cards"></nav>
+</aside>
+<main id="main"></main>
+<script src="cards.js"></script>
+<script>
+if(typeof CARDS==="undefined"){
+ document.body.style.display="block";
+ document.body.innerHTML='<main style="padding:32px"><h2>cards.js not found</h2><p>Run <code>python build.py</code> in this folder, then reload this page.</p></main>';
+ throw new Error("cards.js missing");
+}
+const GROUPS=[["M","Major Arcana"],["W","Wands"],["C","Cups"],["S","Swords"],["P","Pentacles"]];
+const SUIT={M:"#e8c547",W:"#e8744a",C:"#4fa8dc",S:"#c4cfe4",P:"#74b86c"};
+const IMG_EXTS=["png","jpg","jpeg","webp"];
+const KNOWN=new Set(["CardID","CardName","MajorMinor","Suite","SummaryKeyword","SummaryKeywords","SuiteElement","SuiteKeyword","SuiteKeywords","SuiteDescription","Numerology","Description","FigureDescription","BackgroundDescription","ColorSymbology","KeyNouns","KeyVerbs","IndexKeywords"]);
+const order=GROUPS.map(g=>g[0]);
+const cards=[...CARDS].sort((a,b)=>order.indexOf(a.CardID[0])-order.indexOf(b.CardID[0])||a.CardID.localeCompare(b.CardID));
+const byId=Object.fromEntries(cards.map(c=>[c.CardID,c]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const has=v=>Array.isArray(v)?v.length>0:v!=null&&!["","n/a","none"].includes(String(v).trim().toLowerCase());
+const state={q:"",tag:""};
+const closed=new Set();
+let current=cards[0],currentSpread=null;
+
+const hay=new Map();
+const hayOf=c=>{if(!hay.has(c))hay.set(c,Object.values(c).flat().join(" ").toLowerCase());return hay.get(c)};
+const hasTag=(c,t)=>Object.values(c).some(v=>Array.isArray(v)&&v.some(x=>x.toLowerCase()===t.toLowerCase()));
+const label=c=>{const n=parseInt(c.CardID.slice(1),10);return c.CardID[0]==="M"?n:({1:"A",11:"Pg",12:"Kn",13:"Q",14:"K"}[n]||n)};
+const tags=a=>(a||[]).map(t=>`<button class="tag" data-tag="${esc(t)}">${esc(t)}</button>`).join("");
+const para=v=>has(v)?`<p>${esc(v)}</p>`:"";
+const sec=(key,title,html)=>html?`<details class="sec" data-k="${esc(key)}"${closed.has(key)?"":" open"}><summary>${esc(title)}</summary><div class="body">${html}</div></details>`:"";
+const link=c=>`<a data-id="${esc(c.CardID)}" href="#${esc(c.CardID)}" title="${esc(c.CardName)}"`;
+
+function renderNav(){
+ const q=state.q.trim().toLowerCase(),t=state.tag;
+ if(!q&&!t){
+  $("#filterbar").innerHTML="";
+  $("#nav").innerHTML=GROUPS.map(([g,name])=>{
+   const list=cards.filter(c=>c.CardID[0]===g);
+   return list.length?`<details class="grp" open style="--gs:${SUIT[g]}"><summary>${name} <small>${list.length}</small></summary><div class="chips">${list.map(c=>`${link(c)} class="chip">${esc(label(c))}</a>`).join("")}</div></details>`:"";
+  }).join("");
+ }else{
+  const m=cards.filter(c=>(!t||hasTag(c,t))&&(!q||hayOf(c).includes(q)));
+  $("#filterbar").innerHTML=`<p>${m.length} card${m.length===1?"":"s"} ${t?`tagged <b>${esc(t)}</b>`:`match “${esc(state.q.trim())}”`} <button class="tag" id="clear">Clear</button></p>`;
+  $("#nav").innerHTML=`<div class="res">${m.map(c=>`${link(c)} style="--gs:${SUIT[c.CardID[0]]||SUIT.M}">${esc(c.CardName)}</a>`).join("")}</div>`;
+ }
+ mark();
+}
+
+function mark(){
+ document.querySelectorAll(".active").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll("[data-spread]").forEach(a=>a.classList.toggle("on",!current&&!!currentSpread&&a.dataset.spread===currentSpread.id));
+ if(!current)return;
+ document.querySelectorAll(`[data-id="${current.CardID}"]`).forEach(x=>{x.classList.add("active");x.scrollIntoView({block:"nearest"})});
+}
+
+function imgFail(el){
+ const i=+el.dataset.i+1;
+ if(i<IMG_EXTS.length){el.dataset.i=i;el.src=`images/${el.dataset.id}.${IMG_EXTS[i]}`;return}
+ el.outerHTML=`<div class="noimg"><div><b>${esc(el.dataset.id)}</b><br>No image yet.<br>Add images/${esc(el.dataset.id)}.png</div></div>`;
+}
+
+function show(c){
+ current=c;currentSpread=null;
+ const i=cards.indexOf(c),prev=cards[i-1],next=cards[i+1];
+ document.documentElement.style.setProperty("--suit",SUIT[c.CardID[0]]||SUIT.M);
+ document.title=`${c.CardName} – Sanctum Regium`;
+ const meta=[c.MajorMinor,c.Suite,c.SuiteElement].filter(has).join(", ");
+ const suitHtml=(has(c.Suite)||has(c.SuiteDescription))
+  ?(has(c.SuiteElement)||has(c.SuiteKeyword)?`<p><b>${esc([c.SuiteElement,c.SuiteKeyword].filter(has).join(", "))}</b></p>`:"")+`<div>${tags(c.SuiteKeywords)}</div>`+para(c.SuiteDescription):"";
+ const lists=(has(c.KeyNouns)?`<div class="lbl">Key nouns</div>${tags(c.KeyNouns)}`:"")+(has(c.KeyVerbs)?`<div class="lbl">Key verbs</div>${tags(c.KeyVerbs)}`:"");
+ const extras=Object.keys(c).filter(k=>!KNOWN.has(k)).map(k=>sec(k,k.replace(/([a-z])([A-Z])/g,"$1 $2"),Array.isArray(c[k])?tags(c[k]):para(c[k]))).join("");
+ $("#main").innerHTML=`<div class="card">
+  <div class="notes">
+   <div class="pager"><span>${prev?`<a href="#${esc(prev.CardID)}">‹ ${esc(prev.CardName)}</a>`:""}</span><span>${next?`<a href="#${esc(next.CardID)}">${esc(next.CardName)} ›</a>`:""}</span></div>
+   <h2>${esc(c.CardName)}</h2>
+   <p class="meta">${esc(c.CardID)}${meta?", "+esc(meta):""}</p>
+   <div class="tools"><button data-all="1">Expand all</button><button data-all="0">Collapse all</button></div>
+   ${sec("summary","Summary",(has(c.SummaryKeyword)?`<p class="kw">${esc(c.SummaryKeyword)}</p>`:"")+tags(c.SummaryKeywords))}
+   ${sec("description","Description",para(c.Description))}
+   ${sec("figure","The figure",para(c.FigureDescription))}
+   ${sec("background","Background",para(c.BackgroundDescription))}
+   ${sec("color","Color symbology",para(c.ColorSymbology))}
+   ${sec("numerology","Numerology",para(c.Numerology))}
+   ${sec("suit","Suit: "+c.Suite,suitHtml)}
+   ${sec("keys","Key nouns and verbs",lists)}
+   ${sec("index","Index keywords",tags(c.IndexKeywords))}
+   ${extras}
+  </div>
+  <div class="art"><img src="images/${esc(c.CardID)}.${IMG_EXTS[0]}" data-i="0" data-id="${esc(c.CardID)}" alt="${esc(c.CardName)}"></div></div>`;
+  $("#main").scrollTop=0;
+ window.scrollTo(0,0);
+ mark();
+}
+
+const SPREAD_NOTE="Cards are drawn at random, with no repeats. Select a card to open its notes.";
+const SPREADS=[
+ {id:"three",label:"Three-Card Spread",name:"Three-card spread",positions:["Past","Present","Future"]},
+ {id:"cross",label:"Five-Card Cross",name:"Five-Card Cross",positions:["Situation/Core Theme","Past Influence","Near-Future Trajectory","Subconscious/Hidden Influence","Advice & Focus"]},
+ {id:"celtic",label:"Celtic Cross",name:"Ten-Card Celtic Cross",row:true,positions:["Present","Obstacles","Past Influence","Near-Future Trajectory","Conscious Influence/Focus","Subconscious/Hidden Influence","Advice & Approach","External Influences","Hopes & Fears","Outcome"]}
+];
+const draws={};
+function newDraw(sp){
+ const pool=[...cards];
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ return pool.slice(0,sp.positions.length).map(c=>({id:c.CardID,rev:Math.random()<0.5}));
+}
+function showSpread(sp){
+ current=null;currentSpread=sp;
+ if(!draws[sp.id])draws[sp.id]=newDraw(sp);
+ const n=sp.positions.length,cols=sp.cols||(n<=3?n:n<=6?3:5);
+ document.documentElement.style.setProperty("--suit",SUIT.M);
+ document.title=`${sp.name} – Sanctum Regium`;
+ $("#main").innerHTML=`<div class="spread${sp.row?" wide":""}"><h2>${esc(sp.name)}</h2>
+  <p class="meta">${esc(sp.note||SPREAD_NOTE)}</p>
+  <div class="tools"><button id="redraw">Draw again</button></div>
+  <div class="draws${sp.row?" row":""}" style="--cols:${cols}">${draws[sp.id].map((d,i)=>{const c=byId[d.id];return `<div class="slot" style="--suit:${SUIT[d.id[0]]||SUIT.M}">
+   <h3>${esc(sp.positions[i])}</h3>
+   <a href="#${esc(d.id)}"><img${d.rev?' class="rev"':""} src="images/${esc(d.id)}.${IMG_EXTS[0]}" data-i="0" data-id="${esc(d.id)}" alt="${esc(c.CardName)}"></a>
+   <h4><a href="#${esc(d.id)}">${esc(c.CardName)}</a></h4>
+   <p class="orient">${d.rev?"Reversed":"Upright"}</p>
+   ${has(c.SummaryKeyword)?`<p class="kw">${esc(c.SummaryKeyword)}</p>`:""}
+   <div>${tags(c.SummaryKeywords)}</div></div>`}).join("")}</div></div>`;
+ $("#main").scrollTop=0;
+ window.scrollTo(0,0);
+ mark();
+}
+
+function route(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(h==="spread"||h.startsWith("spread-")){showSpread(SPREADS.find(sp=>"spread-"+sp.id===h)||SPREADS[0]);return}
+ show(byId[h]||cards[0]);
+}
+document.addEventListener("error",e=>{if(e.target.tagName==="IMG"&&e.target.dataset.id)imgFail(e.target)},true);
+
+$("#q").addEventListener("input",e=>{state.q=e.target.value;state.tag="";renderNav()});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";state.q="";renderNav()}});
+document.addEventListener("click",e=>{
+ if(e.target.id==="random"){
+  const pool=cards.filter(c=>c!==current);
+  location.hash=pool[Math.floor(Math.random()*pool.length)].CardID;
+  return;
+ }
+ if(e.target.id==="redraw"){draws[currentSpread.id]=newDraw(currentSpread);showSpread(currentSpread);return}
+ const t=e.target.closest("[data-tag]");
+ if(t){state.tag=t.dataset.tag;state.q="";$("#q").value="";renderNav();return}
+ if(e.target.id==="clear"){state.q=state.tag="";$("#q").value="";renderNav();return}
+ const all=e.target.closest("[data-all]");
+ if(all)document.querySelectorAll(".sec").forEach(d=>d.open=all.dataset.all==="1");
+});
+$("#main").addEventListener("toggle",e=>{
+ const k=e.target.dataset&&e.target.dataset.k;
+ if(k)e.target.open?closed.delete(k):closed.add(k);
+},true);
+addEventListener("keydown",e=>{
+ if(!current||e.target.matches("input,textarea")||e.altKey||e.ctrlKey||e.metaKey)return;
+ const i=cards.indexOf(current);
+ const n=e.key==="ArrowRight"?cards[i+1]:e.key==="ArrowLeft"?cards[i-1]:null;
+ if(n)location.hash=n.CardID;
+});
+addEventListener("hashchange",route);
+$("#actions").insertAdjacentHTML("beforeend",SPREADS.map(sp=>`<a class="btn" data-spread="${esc(sp.id)}" href="#spread-${esc(sp.id)}">${esc(sp.label||sp.name)}</a>`).join(""));
+renderNav();
+route();
+</script>
+</body>
+</html>
